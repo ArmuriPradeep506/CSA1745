@@ -1,38 +1,49 @@
-def is_safe(board, row, col):
-    for i in range(col):
-        if board[row][i] == 1:
-            return False
-    for i, j in zip(range(row, -1, -1), range(col, -1, -1)):
-        if board[i][j] == 1:
-            return False
-    for i, j in zip(range(row, len(board), 1), range(col, -1, -1)):
-        if board[i][j] == 1:
-            return False
-    return True
+from collections import deque
 
-def solve_n_queens(board, col):
-    if col >= len(board):
-        return True
-    for i in range(len(board)):
-        if is_safe(board, i, col):
-            board[i][col] = 1
-            if solve_n_queens(board, col + 1):
-                return True
-            board[i][col] = 0
-    return False
+def is_visited(state, visited):
+    return state in visited
+def water_jug_solver(jug1_capacity, jug2_capacity, target):
+    visited = set()
+    queue = deque([(0, 0)])
 
-def print_board(board):
-    for row in board:
-        print(" ".join(str(x) for x in row))
-    print()
+    while queue:
+        jug1, jug2 = queue.popleft()
 
-def solve_8_queens():
-    N = 8
-    board = [[0 for _ in range(N)] for _ in range(N)]
-    if solve_n_queens(board, 0):
-        print("Solution:")
-        print_board(board)
-    else:
-        print("No solution exists")
+        if (jug1, jug2) in visited:
+            continue
 
-solve_8_queens()
+        print(f"Jug1: {jug1} liters, Jug2: {jug2} liters")
+
+        visited.add((jug1, jug2))
+
+        if jug1 == target or jug2 == target:
+            print("Solution found!")
+            return
+
+        # Fill Jug1
+        queue.append((jug1_capacity, jug2))
+
+        # Fill Jug2
+        queue.append((jug1, jug2_capacity))
+
+        # Empty Jug1
+        queue.append((0, jug2))
+
+        # Empty Jug2
+        queue.append((jug1, 0))
+
+        # Pour Jug1 to Jug2
+        pour = min(jug1, jug2_capacity - jug2)
+        queue.append((jug1 - pour, jug2 + pour))
+
+        pour = min(jug2, jug1_capacity - jug1)
+        queue.append((jug1 + pour, jug2 - pour))
+
+    print("No solution found")
+
+
+# Test the solver function
+jug1_capacity = 4
+jug2_capacity = 3
+target = 2
+water_jug_solver(jug1_capacity, jug2_capacity, target)
